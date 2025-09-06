@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tribunal Supremo do Império Ripo</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap');
+        
+        .imperial-font {
+            font-family: 'Cinzel', 'Times New Roman', serif;
+        }
+        
+        .imperial-gradient {
+            background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 30%, #1e1b4b 70%, #000000 100%);
+        }
+        
+        .gold-text {
+            color: #F5E09A;
+        }
+        
+        .gold-border {
+            border-color: #E7C96D;
+        }
+        
+        .red-border {
+            border-color: #7f1d1d;
+        }
+        
+        .selected-crime {
+            background-color: #7f1d1d !important;
+            color: white !important;
+            border-color: #991b1b !important;
+        }
+        
+        .crime-card:hover {
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        
+        .imperial-card {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid #E7C96D;
+        }
+        
+        .section-divider {
+            background: linear-gradient(90deg, transparent 0%, #E7C96D 50%, transparent 100%);
+            height: 2px;
+        }
+    </style>
+</head>
+<body class="imperial-gradient min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const crimes = {
+            leves: [
+                { name: "Usar caps lock sem necessidade", time: 12 },
+                { name: "Dar spoiler sem aviso", time: 20 },
+                { name: "Desrespeitar o imperador (leve)", time: 30 },
+                { name: "Rir do brasão real", time: 10 }
+            ],
+            moderadas: [
+                { name: "Faltar à cerimônia do chá imperial", time: 20 },
+                { name: "Desobedecer decreto real", time: 30 },
+                { name: "Ignorar mensagem do Conselho Sagrado", time: 5 },
+                { name: "Desrespeitar o imperador (média)", time: 15 }
+            ],
+            graves: [
+                { name: "Traição ao Império", time: 60 },
+                { name: "Espionagem para o Reino Vizinho", time: 60 },
+                { name: "Roubo dos tesouros do cofre real", time: 30 },
+                { name: "Blasfêmia contra o nome do Imperador", time: 20 },
+                { name: "Praticar feitiçaria sem licença", time: 12 },
+                { name: "Desrespeitar o imperador (grave)", time: 60 }
+            ]
+        };
+
+        const App = () => {
+            const [selectedCrimes, setSelectedCrimes] = useState([]);
+            const [totalPunishment, setTotalPunishment] = useState(0);
+            const [showSentence, setShowSentence] = useState(false);
+
+            const toggleCrime = (crime, category) => {
+                const crimeId = `${category}-${crime.name}`;
+                
+                if (selectedCrimes.some(c => c.id === crimeId)) {
+                    setSelectedCrimes(selectedCrimes.filter(c => c.id !== crimeId));
+                } else {
+                    setSelectedCrimes([...selectedCrimes, { ...crime, id: crimeId, category }]);
+                }
+            };
+
+            const calculateSentence = () => {
+                const total = selectedCrimes.reduce((sum, crime) => sum + crime.time, 0);
+                setTotalPunishment(total);
+                setShowSentence(true);
+            };
+
+            const resetJudgment = () => {
+                setSelectedCrimes([]);
+                setTotalPunishment(0);
+                setShowSentence(false);
+            };
+
+            const renderCrimeCategory = (categoryName, categoryTitle, crimeList) => (
+                <div className="mb-8">
+                    <h3 className="text-2xl font-bold gold-text imperial-font mb-4 text-center">
+                        {categoryTitle}
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {crimeList.map((crime, index) => {
+                            const crimeId = `${categoryName}-${crime.name}`;
+                            const isSelected = selectedCrimes.some(c => c.id === crimeId);
+                            
+                            return (
+                                <div
+                                    key={index}
+                                    onClick={() => toggleCrime(crime, categoryName)}
+                                    className={`crime-card p-4 rounded-lg border-2 cursor-pointer transition-all duration-300 ${
+                                        isSelected 
+                                            ? 'selected-crime' 
+                                            : 'bg-gray-900 bg-opacity-50 border-yellow-600 hover:bg-gray-800 text-yellow-100'
+                                    }`}
+                                >
+                                    <div className="flex justify-between items-center">
+                                        <span className="imperial-font font-medium">{crime.name}</span>
+                                        <span className="font-bold text-lg">{crime.time} min</span>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen text-white">
+                    {/* Hero Section */}
+                    <section className="text-center py-20 px-4">
+                        <div className="max-w-4xl mx-auto">
+                            <h1 className="text-5xl md:text-7xl font-bold gold-text imperial-font mb-6 tracking-wide">
+                                TRIBUNAL SUPREMO DO IMPÉRIO RIPO
+                            </h1>
+                            <p className="text-xl md:text-2xl text-gray-300 imperial-font italic">
+                                A sentença é lei. O Imperador observa.
+                            </p>
+                            <div className="section-divider mt-8 mx-auto max-w-md"></div>
+                        </div>
+                    </section>
+
+                    {/* Sobre Nós */}
+                    <section className="py-16 px-4">
+                        <div className="max-w-4xl mx-auto">
+                            <div className="imperial-card rounded-lg p-8">
+                                <h2 className="text-4xl font-bold gold-text imperial-font mb-6 text-center">
+                                    Sobre Nós
+                                </h2>
+                                <p className="text-lg text-gray-200 imperial-font leading-relaxed text-center">
+                                    O Império Ripo é uma instituição fundada sobre os pilares da ordem, da justiça e da autoridade suprema. 
+                                    Seu tribunal é a voz que garante a estabilidade entre os súditos e protege a harmonia do império.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Nossa Missão */}
+                    <section className="py-16 px-4">
+                        <div className="max-w-4xl mx-auto">
+                            <div className="imperial-card rounded-lg p-8">
+                                <h2 className="text-4xl font-bold gold-text imperial-font mb-6 text-center">
+                                    Nossa Missão
+                                </h2>
+                                <p className="text-lg text-gray-200 imperial-font leading-relaxed text-center">
+                                    A missão do Império Ripo é levar paz, disciplina e integridade a todos os servidores do Discord. 
+                                    O tribunal existe para zelar pela justiça e assegurar que a vontade imperial seja cumprida.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Seção de Julgamento */}
+                    <section className="py-16 px-4">
+                        <div className="max-w-6xl mx-auto">
+                            <div className="imperial-card rounded-lg p-8">
+                                <h2 className="text-4xl font-bold gold-text imperial-font mb-8 text-center">
+                                    Sistema de Julgamento Imperial
+                                </h2>
+                                
+                                <p className="text-center text-gray-300 mb-8 imperial-font">
+                                    Selecione os crimes cometidos para calcular a sentença apropriada
+                                </p>
+
+                                {renderCrimeCategory('leves', 'Ofensas Leves', crimes.leves)}
+                                {renderCrimeCategory('moderadas', 'Ofensas Moderadas', crimes.moderadas)}
+                                {renderCrimeCategory('graves', 'Crimes Graves', crimes.graves)}
+
+                                <div className="text-center mt-12">
+                                    {selectedCrimes.length > 0 && (
+                                        <div className="mb-6">
+                                            <p className="text-lg gold-text imperial-font mb-2">
+                                                Crimes Selecionados: {selectedCrimes.length}
+                                            </p>
+                                        </div>
+                                    )}
+                                    
+                                    <div className="space-x-4">
+                                        <button
+                                            onClick={calculateSentence}
+                                            disabled={selectedCrimes.length === 0}
+                                            className="bg-red-800 hover:bg-red-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-8 py-3 rounded-lg font-bold text-lg imperial-font transition-colors duration-300"
+                                        >
+                                            Emitir Sentença
+                                        </button>
+                                        
+                                        {selectedCrimes.length > 0 && (
+                                            <button
+                                                onClick={resetJudgment}
+                                                className="bg-gray-700 hover:bg-gray-600 px-8 py-3 rounded-lg font-bold text-lg imperial-font transition-colors duration-300"
+                                            >
+                                                Limpar Seleção
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {showSentence && (
+                                        <div className="mt-8 p-6 bg-red-900 bg-opacity-50 border-2 border-red-700 rounded-lg">
+                                            <h3 className="text-2xl font-bold gold-text imperial-font mb-4">
+                                                SENTENÇA IMPERIAL
+                                            </h3>
+                                            <p className="text-xl text-red-200 imperial-font">
+                                                Punição Total: <span className="text-3xl font-bold text-red-400">{totalPunishment} minutos</span>
+                                            </p>
+                                            <p className="text-sm text-gray-300 mt-2 imperial-font italic">
+                                                Que a justiça do Império seja cumprida.
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Rodapé */}
+                    <footer className="bg-black py-12 text-center">
+                        <h2 className="text-4xl md:text-5xl font-bold text-red-600 imperial-font tracking-wider">
+                            VIVA AO IMPÉRIO
+                        </h2>
+                        <div className="section-divider mt-6 mx-auto max-w-xs"></div>
+                    </footer>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"rayId":"97aa1db5b963df3c","serverTiming":{"name":{"cfExtPri":true,"cfEdge":true,"cfOrigin":true,"cfL4":true,"cfSpeedBrain":true,"cfCacheStatus":true}},"version":"2025.8.0","token":"4edd5f8ec12a48cfa682ab8261b80a79"}' crossorigin="anonymous"></script>
+</body>
+</html>
+    <script id="html_badge_script1">
+        window.__genspark_remove_badge_link = "https://www.genspark.ai/api/html_badge/" +
+            "remove_badge?token=To%2FBnjzloZ3UfQdcSaYfDkb07XYHbrKIwVdQ2VPJ6DYwKqBQ0OzbIYnkvl7tTTIFW3KZmdoY6Mvzogp73qUiXftPCHO8e7z80PzGSeToazYEEa90%2FK1M53R1t%2FXSr4agk2qVOXeOn8PA%2BJ%2BRp50w2PB5%2FFqPtfqxBDuZnEd3q%2BTJzEcsQyGO6AMW%2BZ5RCouk8eW6xUoW0dJtmmnO1H5dQkONmOGm86tZ3zU7LGRgLhLxtow%2B1emTCopJh6x416wKW6082kqsQrR3AxoYvbEw1j%2FdPCdUhVZN2Q1XkFeO%2BT%2B8BY88yzS5Gjv25ZNz1I%2FTsgpkNGEkJJx5w2VIPmOj%2B2fvYAwX4OMlLBsSavAFNGdYqF1%2BLg36zsLs8i9kS6N1j6qA6UliT26QUNXV%2FJUkfneCaAsnYkUqw2wIxN9BMqsuNLBKy7pz%2FonEhh2%2BrsLsnXcW5GUUXEIxp2So%2Fo82vscOLFwk8fep8YzXyG72CsfmRo73kwl2hpyycdyEEcoJ0AcOGJUCR00E6lAogDe%2FyksfU%2FlDgKcwWGKMhyLiewo%3D";
+        window.__genspark_locale = "pt-BR";
+        window.__genspark_token = "To/BnjzloZ3UfQdcSaYfDkb07XYHbrKIwVdQ2VPJ6DYwKqBQ0OzbIYnkvl7tTTIFW3KZmdoY6Mvzogp73qUiXftPCHO8e7z80PzGSeToazYEEa90/K1M53R1t/XSr4agk2qVOXeOn8PA+J+Rp50w2PB5/FqPtfqxBDuZnEd3q+TJzEcsQyGO6AMW+Z5RCouk8eW6xUoW0dJtmmnO1H5dQkONmOGm86tZ3zU7LGRgLhLxtow+1emTCopJh6x416wKW6082kqsQrR3AxoYvbEw1j/dPCdUhVZN2Q1XkFeO+T+8BY88yzS5Gjv25ZNz1I/TsgpkNGEkJJx5w2VIPmOj+2fvYAwX4OMlLBsSavAFNGdYqF1+Lg36zsLs8i9kS6N1j6qA6UliT26QUNXV/JUkfneCaAsnYkUqw2wIxN9BMqsuNLBKy7pz/onEhh2+rsLsnXcW5GUUXEIxp2So/o82vscOLFwk8fep8YzXyG72CsfmRo73kwl2hpyycdyEEcoJ0AcOGJUCR00E6lAogDe/yksfU/lDgKcwWGKMhyLiewo=";
+    </script>
+    
+        <script id="html_badge_script2" src="https://www.genspark.ai/html_badge.js"></script>
+        
+    <script id="html_notice_dialog_script" src="https://www.genspark.ai/notice_dialog.js"></script>
+    
